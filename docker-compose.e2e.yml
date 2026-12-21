@@ -9,6 +9,8 @@
 x-e2e-env: &e2e-env
   DB_NAME: pulsenet_e2e
   # backend/llm answers offline and the same way every time: no key, no quota.
+  # The specs sign up with @example.com, whose DNS says it takes no mail.
+  EMAIL_CHECK_DNS: "0"
   LLM_PROVIDER: fake
   LLM_BASE_URL: ""
   LLM_MODEL: ""
