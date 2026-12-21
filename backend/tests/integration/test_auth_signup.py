@@ -57,6 +57,23 @@ class SignupIntegrationTests(unittest.TestCase):
         self.assertTrue(conn.ran("insert into sessions"))
         self.assertEqual(conn.commits, 1)
 
+    def test_signup_rejects_malformed_emails_before_any_query(self):
+        for bad in ("a@b.", "@x.com", "no at.com", "a b@x.com", "a@@x.com", "a@b"):
+            with self.subTest(email=bad):
+                conn = FakeConn()
+                with patch_db(conn):
+                    resp = client().post("/api/users", json=_signup_payload(email=bad))
+                self.assertEqual(resp.status_code, 400)
+                self.assertEqual(resp.get_json()["error"], "Invalid email format")
+                self.assertFalse(conn.ran("insert into users"))
+
+    def test_signup_stores_the_normalized_email(self):
+        conn = FakeConn(fetchone=[None, None], lastrowid=7)
+        with patch_db(conn):
+            resp = client().post("/api/users", json=_signup_payload(email="Ada.Rita@EXAMPLE.com"))
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual(resp.get_json()["email"], "Ada.Rita@example.com")
+
     def test_signup_rejects_duplicate_username(self):
         # Arrange
         conn = FakeConn(fetchone=[{"id": 1}])
