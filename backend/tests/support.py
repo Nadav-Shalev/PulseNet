@@ -25,6 +25,7 @@ than one cursor per request. A purpose-built double keeps each test readable —
 seed the rows a request will read, then assert on the SQL/params it ran.
 """
 
+import os
 import sys
 from collections import deque
 from contextlib import contextmanager
@@ -55,6 +56,8 @@ app.moderator = app.moderation.Moderator(None)
 # patch_mail() turns it on.
 app.mail_service = None
 app.reset_base_url = None
+# No DNS lookups in the suite: the email check is syntax only here.
+os.environ["EMAIL_CHECK_DNS"] = "0"
 # The session cookie is not Secure for the suite (SESSION_COOKIE_SECURE in .env is
 # ignored): a test that needs it patches app.SESSION_COOKIE_SECURE.
 app.SESSION_COOKIE_SECURE = False

@@ -19,6 +19,7 @@ from mock_data import mock_get_articles, mock_get_article_by_id, mock_search_use
 
 import ai_activity
 import ai_assist
+import email_check
 from content import html_to_text, sanitize_html, to_html
 import llm
 import mailer
@@ -292,8 +293,9 @@ def _validate_signup_payload(data):
     if not re.match(r'^[a-zA-Z0-9_.]+$', payload["username"]):
         return payload, "Username may only contain letters, numbers, underscores, and dots"
 
-    if "@" not in payload["email"] or "." not in payload["email"]:
-        return payload, "Invalid email format"
+    payload["email"], email_error = email_check.check_email(payload["email"])
+    if email_error:
+        return payload, email_error
 
     return payload, None
 
